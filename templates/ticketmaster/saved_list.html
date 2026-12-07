@@ -1,0 +1,45 @@
+{% extends 'ticketmaster/base.html' %}
+
+{% block body %}
+  <div class="container my-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="fw-bold mb-0"><i class="bi bi-bookmark-heart-fill text-primary"></i> My Saved Events</h2>
+      <a href="{% url 'ticketmaster-index' %}" class="btn btn-primary"><i class="bi bi-search"></i> Find more events</a>
+    </div>
+
+    {% if total %}
+      {# filter by status #}
+      <ul class="nav nav-pills mb-3 gap-1">
+        {% for tab in tabs %}
+          <li class="nav-item">
+            <a class="nav-link {% if tab.value == active_status %}active{% endif %}"
+               href="{% url 'saved-list' %}{% if tab.value %}?status={{ tab.value }}{% endif %}">
+              {{ tab.label }}
+              <span class="badge rounded-pill bg-body-secondary text-body">{{ tab.count }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="card shadow p-4 border-0">
+        {% if events %}
+          {# 6- (R)READ- one card for every saved event #}
+          {% for event in events %}
+            {% include 'ticketmaster/_event_card.html' with event=event mode='saved' %}
+          {% endfor %}
+        {% else %}
+          <div class="text-center"><b>No saved events with this status yet.</b></div>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <div class="card shadow p-5 border-0 text-center">
+        <p class="fs-5 mb-1"><b>You haven't saved any events yet.</b></p>
+        <p class="text-secondary mb-3">Search for an event and press <b>Save</b> on a card to keep track of it here.</p>
+        <div><a href="{% url 'ticketmaster-index' %}" class="btn btn-primary px-4">Search events</a></div>
+      </div>
+    {% endif %}
+
+  </div>
+{% endblock %}

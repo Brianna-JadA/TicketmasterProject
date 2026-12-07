@@ -1,0 +1,25 @@
+/* Small additions for the dark mode switch (3) and the navbar */
+
+body {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card {
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero {
+  background-color: #212529;
+}
+
+[data-bs-theme="dark"] .hero {
+  background: linear-gradient(135deg, #0b1320 0%, #16243a 100%);
+}
+
+[data-bs-theme="dark"] .card.shadow {
+  border: 1px solid var(--bs-border-color) !important;
+}
+
+[data-bs-theme="dark"] .text-secondary {
+  color: var(--bs-secondary-color) !important;
+}

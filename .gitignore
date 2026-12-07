@@ -1,0 +1,16 @@
+# virtual environment (never upload this - it is huge and can be rebuilt with requirements.txt)
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# local database (create a fresh one with: python manage.py migrate)
+db.sqlite3
+
+# created by collectstatic on the server
+staticfiles/
+
+# PyCharm
+.idea/

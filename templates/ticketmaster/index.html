@@ -1,0 +1,78 @@
+{% extends 'ticketmaster/base.html' %}
+
+{# the messages are shown inside the search banner on this page, so turn off the default place #}
+{% block messages %}{% endblock %}
+
+{% block body %}
+
+  <div class="hero text-white text-center py-5">
+    <div class="container">
+      <h1 class="display-4 fw-normal mb-2">Ticketmaster</h1>
+      <h2 class="fw-bold mb-4">Quickly find tickets around you</h2>
+
+      <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+
+          {# searching only reads data, so the form uses GET #}
+        {# the results page can be refreshed and bookmarked #}
+          <form action="{% url 'ticketmaster-index' %}" method="get">
+            <div class="input-group my-3">
+              <datalist id="datalistOptions">
+                <option value="Music">
+                <option value="Sports">
+                <option value="Theater">
+                <option value="Family">
+                <option value="Arts & Theater">
+                <option value="Concerts">
+                <option value="Comedy">
+                <option value="Dance">
+              </datalist>
+
+              <input class="form-control" list="datalistOptions" id="DataList" name="genre"
+                     placeholder="Type to search by genre" value="{{ genre }}">
+              <input type="text" class="form-control" id="city" name="city"
+                     placeholder="Enter a city e.g., Hartford" value="{{ city }}">
+              <button class="btn btn-primary px-4" id="search-button" type="submit">SEARCH</button>
+            </div>
+          </form>
+
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} mt-3 mb-0" role="alert">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  {% if searched %}
+    <div id="results-wrapper" class="container my-4">
+      <div class="card shadow p-4 border-0">
+
+        {% if events %}
+          <h4 id="event-count" class="text-secondary fw-bold mb-3">{{ event_count }} events found</h4>
+
+          <div id="results">
+            {% comment %}
+              4- Django loops over the events from the API and creates one Bootstrap card for each event
+            {% endcomment %}
+            {% for event in events %}
+              {% include 'ticketmaster/_event_card.html' with event=event mode='search' %}
+            {% endfor %}
+          </div>
+
+        {% else %}
+          <div id="results">
+            <div class="text-center"><b>Sorry... No results were found for the entered search genre and city.</b></div>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,87 @@
+{% comment %}
+  2- One event card. The layout is the same as the HW4 cards
+  The same card is used for search results  and for the saved list, only the buttons on the right are different.
+{% endcomment %}
+<div class="card mb-3 p-3" {% if mode == 'search' %}id="event-{{ event.id }}"{% endif %}>
+  <div class="row g-3 align-items-center">
+    <div class="col-md-4">
+      {% if event.image_url %}
+        <img src="{{ event.image_url }}" class="img-fluid rounded-1 w-100" alt="{{ event.name }}">
+      {% else %}
+        <div class="bg-body-secondary text-secondary rounded-1 d-flex align-items-center justify-content-center w-100"
+             style="min-height: 140px;">No image</div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-5">
+      <h4 class="fw-bold mb-3">{{ event.name }}</h4>
+      {% if event.venue_name %}
+        <p class="fs-5 text-secondary mb-1">
+          <i class="bi bi-geo-alt-fill"></i> {{ event.venue_name }}
+        </p>
+      {% endif %}
+      <p class="text-secondary mb-0"><small>{{ event.address }}</small></p>
+      <p class="text-secondary mb-0"><small>{{ event.city }}{% if event.city and event.state %}, {% endif %}{{ event.state }}</small></p>
+
+      {% if mode == 'saved' %}
+        <div class="mt-3">
+          <span class="badge {{ event.badge_class }}">{{ event.get_status_display }}</span>
+          <span class="badge bg-body-secondary text-body border">
+            <i class="bi bi-ticket-perforated"></i> {{ event.tickets_wanted }} ticket{{ event.tickets_wanted|pluralize }}
+          </span>
+        </div>
+        {% if event.note %}
+          <p class="mt-2 mb-0 small"><i class="bi bi-sticky"></i> {{ event.note|linebreaksbr }}</p>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="col-md-3 text-end align-self-start">
+      <p class="fs-5 fw-semibold text-primary-emphasis mb-1">{{ event.date|date:"D M d Y"|default:"Date TBA" }}</p>
+      <p class="fw-semibold text-primary-emphasis mb-2">{{ event.time }}</p>
+
+      <div class="d-flex flex-column align-items-end gap-2">
+        <a href="{{ event.ticket_link }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm px-3">
+          <i class="bi bi-ticket-perforated"></i> Find tickets
+        </a>
+
+        {% if mode == 'search' %}
+          {# 6- C: the Save button posts this card's details to the server #}
+          {% if event.id %}
+            {% if event.is_saved %}
+              <a href="{% url 'saved-list' %}" class="btn btn-success btn-sm px-3">
+                <i class="bi bi-bookmark-check-fill"></i> Saved
+              </a>
+            {% else %}
+              <form action="{% url 'saved-add' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#event-{{ event.id }}">
+                <input type="hidden" name="event_id" value="{{ event.id }}">
+                <input type="hidden" name="name" value="{{ event.name }}">
+                <input type="hidden" name="image_url" value="{{ event.image_url }}">
+                <input type="hidden" name="date" value="{{ event.date|date:'Y-m-d' }}">
+                <input type="hidden" name="time" value="{{ event.time }}">
+                <input type="hidden" name="venue_name" value="{{ event.venue_name }}">
+                <input type="hidden" name="address" value="{{ event.address }}">
+                <input type="hidden" name="city" value="{{ event.city }}">
+                <input type="hidden" name="state" value="{{ event.state }}">
+                <input type="hidden" name="ticket_link" value="{{ event.ticket_link }}">
+                <button type="submit" class="btn btn-primary btn-sm px-3">
+                  <i class="bi bi-bookmark-plus"></i> Save
+                </button>
+              </form>
+            {% endif %}
+          {% endif %}
+        {% else %}
+          {# 6- (U)UPDATE and (D)DELETE buttons for a saved event #}
+          <a href="{% url 'saved-edit' event.pk %}" class="btn btn-outline-secondary btn-sm px-3">
+            <i class="bi bi-pencil-square"></i> Edit
+          </a>
+          <a href="{% url 'saved-delete' event.pk %}" class="btn btn-outline-danger btn-sm px-3">
+            <i class="bi bi-trash"></i> Remove
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

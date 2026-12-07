@@ -1,0 +1,21 @@
+{% extends 'ticketmaster/base.html' %}
+
+{% block body %}
+  <div class="container my-4" style="max-width: 720px;">
+
+    <h2 class="fw-bold mb-3"><i class="bi bi-trash text-danger"></i> Remove saved event</h2>
+
+    <div class="card shadow p-4 border-0">
+      <p class="fs-5">Are you sure you want to remove <b>{{ event.name }}</b> from your saved events?</p>
+      <p class="text-secondary">Your status, ticket count and notes for this event will be deleted. You can always save the event again from the search page.</p>
+
+      {# 6- (D)DELETE- nothing is deleted until this form is submitted #}
+      <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Yes, remove it</button>
+        <a href="{% url 'saved-list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+      </form>
+    </div>
+
+  </div>
+{% endblock %}
